@@ -1,0 +1,342 @@
+{
+  "$schema_note": "Order in this array = display order. size: featured | large | small. status: complete | in-progress. Set part.math=true to make a module glow as math/geometry. snippet.code is an array of lines.",
+  "projects": [
+    {
+      "id": "hypermage",
+      "title": "Hypermage",
+      "subtitle": "Hand-Tracking Higher-Dimensional Objects",
+      "language": "Python",
+      "status": "complete",
+      "featured": true,
+      "size": "featured",
+      "summary": "Summon, grab, spin and erase 3D, 4D, 5D and 6D objects with bare-hand gestures through a webcam.",
+      "description": "Hypermage turns a webcam into a controller for higher-dimensional geometry. MediaPipe tracks your hands every frame, a gesture recognizer turns poses into commands, and a NumPy geometry engine rotates hypercubes through the extra planes that only exist in 4D and beyond, then projects them down to the screen with momentum, bouncing and light effects.",
+      "stack": ["Python", "OpenCV", "MediaPipe", "NumPy"],
+      "parts": [
+        { "label": "WEBCAM + MEDIAPIPE TRACKING", "detail": "hand landmarks every frame" },
+        { "label": "GESTURE RECOGNIZER", "detail": "pinch, peace sign, fists, three fingers" },
+        { "label": "4D GEOMETRY ENGINE", "detail": "rotations in XW / YW / ZW planes", "math": true },
+        { "label": "SCENE & PHYSICS", "detail": "momentum, bouncing" },
+        { "label": "EFFECTS", "detail": "light trails, vortex, burst" }
+      ],
+      "features": [
+        "Summon, grab, spin and erase objects with bare hands — no controller",
+        "3D, 4D, 5D and 6D objects projected down to the screen",
+        "Gesture vocabulary: pinch, peace sign, fists and three fingers",
+        "Rotations through the XW, YW and ZW planes",
+        "Momentum and bouncing, so released objects keep moving",
+        "Light trails, vortex and burst effects"
+      ],
+      "snippet": {
+        "file": "geometry4d.py",
+        "lang": "python",
+        "code": [
+          "import numpy as np",
+          "",
+          "AXES = {\"X\": 0, \"Y\": 1, \"Z\": 2, \"W\": 3}",
+          "",
+          "def rotation_4d(plane: str, theta: float) -> np.ndarray:",
+          "    # Rotation in one of the six 4D planes: XY, XZ, XW, YZ, YW, ZW",
+          "    i, j = AXES[plane[0]], AXES[plane[1]]",
+          "    R = np.eye(4)",
+          "    c, s = np.cos(theta), np.sin(theta)",
+          "    R[i, i], R[i, j] = c, -s",
+          "    R[j, i], R[j, j] = s, c",
+          "    return R",
+          "",
+          "def project_4d_to_3d(points: np.ndarray, d: float = 3.0) -> np.ndarray:",
+          "    # Perspective divide along W: far-W points shrink toward the centre",
+          "    k = 1.0 / (d - points[:, 3])",
+          "    return points[:, :3] * k[:, None]",
+          "",
+          "# each frame: spin through the 'hidden' planes, then project",
+          "R = rotation_4d(\"XW\", wx * dt) @ rotation_4d(\"YW\", wy * dt) @ rotation_4d(\"ZW\", wz * dt)",
+          "vertices = vertices @ R.T",
+          "screen_pts = project_4d_to_3d(vertices)"
+        ]
+      },
+      "repo": "https://github.com/HM00ne/VisualHandTracking-Python-",
+      "media": {
+        "src": "",
+        "poster": "",
+        "alt": "Hypermage demo: a hand on webcam pinching and spinning a glowing 4D hypercube"
+      }
+    },
+    {
+      "id": "linear-algebra-visualizer",
+      "title": "Linear Algebra Calculator & Visualizer",
+      "language": "Python",
+      "status": "in-progress",
+      "size": "large",
+      "summary": "A Tkinter + Matplotlib desktop app that turns vector operations into animated geometry, shows the algebra step by step, and generates runnable NumPy code.",
+      "description": "Pick a topic, enter your vectors, and watch the operation happen: the app animates the geometry in 2D or 3D, writes out every algebraic step, and exports the whole calculation as runnable NumPy so you can keep experimenting in code. Still under active development.",
+      "stack": ["Python", "Tkinter", "Matplotlib", "NumPy"],
+      "parts": [
+        { "label": "INPUT & TOPIC TABS", "detail": "10 topics" },
+        { "label": "LINALG CORE", "detail": "dot, cross, Cauchy–Schwarz, Hadamard, complex", "math": true },
+        { "label": "2D/3D PLOT SCENE + ANIMATION", "detail": "vectors as moving geometry", "math": true },
+        { "label": "STEP-BY-STEP ALGEBRA RENDERER", "detail": "every intermediate line" },
+        { "label": "PYTHON CODE GENERATOR", "detail": "runnable NumPy output" }
+      ],
+      "features": [
+        "10 topic tabs covering core vector operations",
+        "Dot and cross products, Cauchy–Schwarz, Hadamard product, complex vectors",
+        "Animated 2D and 3D Matplotlib scenes embedded in Tkinter",
+        "Step-by-step algebra shown next to the picture",
+        "One-click export to runnable NumPy code"
+      ],
+      "extras": ["5 color themes", "Splash screen", "HiDPI support", "Keyboard shortcuts"],
+      "snippet": {
+        "file": "linalg_core.py",
+        "lang": "python",
+        "code": [
+          "import numpy as np",
+          "",
+          "def cauchy_schwarz(u: np.ndarray, v: np.ndarray) -> dict:",
+          "    # |u . v| <= ||u|| ||v||, with equality iff u and v are parallel",
+          "    lhs = abs(np.dot(u, v))",
+          "    rhs = np.linalg.norm(u) * np.linalg.norm(v)",
+          "    return {",
+          "        \"lhs\": lhs,",
+          "        \"rhs\": rhs,",
+          "        \"holds\": lhs <= rhs + 1e-12,",
+          "        \"parallel\": bool(np.isclose(lhs, rhs)),",
+          "    }",
+          "",
+          "def to_numpy_code(u, v, op: str) -> str:",
+          "    # The code generator: every result can be exported as runnable NumPy",
+          "    return (",
+          "        \"import numpy as np\\n\"",
+          "        f\"u = np.array({list(u)})\\n\"",
+          "        f\"v = np.array({list(v)})\\n\"",
+          "        f\"print(np.{op}(u, v))\\n\"",
+          "    )"
+        ]
+      },
+      "repo": "https://github.com/HM00ne/Linear-algebra-Calculator"
+    },
+    {
+      "id": "minishell",
+      "title": "Minishell + Graphical Terminal",
+      "language": "C",
+      "status": "complete",
+      "size": "large",
+      "summary": "A Unix shell built on fork/execvp/waitpid, plus a custom raylib terminal window for Windows.",
+      "description": "A shell written from scratch: a read loop feeds a tokenizer that understands quotes, escapes and $VARS; a parser builds pipelines with redirections, command lists and background jobs; and an executor wires it all together with fork, execvp, waitpid, pipes and dup2. A separate raylib front-end gives it a real terminal window on Windows.",
+      "stack": ["C", "POSIX", "Make", "raylib"],
+      "parts": [
+        { "label": "READ LOOP & PROMPT", "detail": "interactive input" },
+        { "label": "TOKENIZER", "detail": "quotes, escapes, $VARS" },
+        { "label": "PARSER", "detail": "pipes |, redirects < > >>, lists ;, background &" },
+        { "label": "EXECUTOR", "detail": "fork / execvp / waitpid" },
+        { "label": "BUILT-INS", "detail": "cd, pwd, export, unset, exit, help" },
+        { "label": "SIGNAL HANDLING", "detail": "the shell survives interrupts" }
+      ],
+      "subModules": [
+        {
+          "attachTo": "READ LOOP",
+          "parts": [
+            { "label": "RAYLIB TERMINAL", "detail": "ANSI colors, history, 5000-line scrollback, HiDPI" }
+          ]
+        }
+      ],
+      "features": [
+        "Pipelines of any length with |",
+        "Redirections < > >> and command lists with ;",
+        "Background jobs with &",
+        "Quotes, escapes and $VARIABLE expansion",
+        "Built-ins: cd, pwd, export, unset, exit, help",
+        "Signal handling for interrupts",
+        "raylib terminal window: ANSI colors, history, 5000-line scrollback, HiDPI"
+      ],
+      "snippet": {
+        "file": "executor.c",
+        "lang": "c",
+        "code": [
+          "#include <sys/wait.h>",
+          "#include <unistd.h>",
+          "#include <stdio.h>",
+          "",
+          "/* Run `left | right`: two children share one pipe. */",
+          "int run_pipeline(char **left, char **right)",
+          "{",
+          "    int fd[2];",
+          "    if (pipe(fd) == -1) { perror(\"pipe\"); return 1; }",
+          "",
+          "    pid_t a = fork();",
+          "    if (a == 0) {                     /* child 1: stdout -> pipe */",
+          "        dup2(fd[1], STDOUT_FILENO);",
+          "        close(fd[0]); close(fd[1]);",
+          "        execvp(left[0], left);",
+          "        perror(left[0]); _exit(127);",
+          "    }",
+          "",
+          "    pid_t b = fork();",
+          "    if (b == 0) {                     /* child 2: pipe -> stdin */",
+          "        dup2(fd[0], STDIN_FILENO);",
+          "        close(fd[0]); close(fd[1]);",
+          "        execvp(right[0], right);",
+          "        perror(right[0]); _exit(127);",
+          "    }",
+          "",
+          "    close(fd[0]); close(fd[1]);       /* parent keeps no ends open */",
+          "    int status;",
+          "    waitpid(a, NULL, 0);",
+          "    waitpid(b, &status, 0);",
+          "    return WIFEXITED(status) ? WEXITSTATUS(status) : 1;",
+          "}"
+        ]
+      },
+      "repo": "https://github.com/HM00ne/Minishell"
+    },
+    {
+      "id": "tesseract-visualizer",
+      "title": "4D Tesseract Visualizer",
+      "language": "Python",
+      "status": "complete",
+      "size": "small",
+      "summary": "A VPython 3D scene that projects a 4D hypercube, with numbered vertices and zoom controls.",
+      "description": "Builds the 16 vertices and 32 edges of a tesseract, projects them from four dimensions into a VPython 3D scene, and numbers every vertex so you can follow how the inner and outer cubes connect.",
+      "stack": ["Python", "VPython"],
+      "parts": [
+        { "label": "VERTEX SET", "detail": "16 points", "math": true },
+        { "label": "EDGE MAP", "detail": "32 edges", "math": true },
+        { "label": "VPYTHON CANVAS", "detail": "numbered vertices" },
+        { "label": "CAMERA ZOOM", "detail": "zoom controls" }
+      ],
+      "features": [
+        "All 16 vertices generated from (±1, ±1, ±1, ±1)",
+        "Edges found by vertices that differ in exactly one coordinate",
+        "Numbered vertex labels",
+        "Camera zoom controls"
+      ],
+      "snippet": {
+        "file": "tesseract.py",
+        "lang": "python",
+        "code": [
+          "from itertools import product",
+          "from vpython import canvas, sphere, cylinder, label, vector",
+          "",
+          "# 16 vertices: every combination of +-1 in four coordinates",
+          "vertices = [list(p) for p in product((-1, 1), repeat=4)]",
+          "",
+          "# an edge joins vertices that differ in exactly one coordinate -> 32 edges",
+          "edges = [(i, j) for i in range(16) for j in range(i + 1, 16)",
+          "         if sum(a != b for a, b in zip(vertices[i], vertices[j])) == 1]",
+          "",
+          "def project(v, d=3.0):",
+          "    k = 1 / (d - v[3])            # perspective divide along W",
+          "    return vector(v[0] * k, v[1] * k, v[2] * k)",
+          "",
+          "scene = canvas(title=\"4D Tesseract\")",
+          "pts = [project(v) for v in vertices]",
+          "for n, p in enumerate(pts):",
+          "    sphere(pos=p, radius=0.03)",
+          "    label(pos=p, text=str(n), height=10, box=False)",
+          "for i, j in edges:",
+          "    cylinder(pos=pts[i], axis=pts[j] - pts[i], radius=0.008)"
+        ]
+      },
+      "repo": "https://github.com/HM00ne/4th-dimension-visual-representation"
+    },
+    {
+      "id": "expense-tracker",
+      "title": "Personal Expense Tracker",
+      "language": "Python",
+      "status": "complete",
+      "size": "small",
+      "summary": "A command-line app for logging expenses, with monthly category summaries.",
+      "description": "A menu-driven CLI that validates every entry, saves to JSON automatically after each change, and reports totals and category percentages for any month. Uses only the Python standard library.",
+      "stack": ["Python standard library"],
+      "parts": [
+        { "label": "MENU LOOP", "detail": "interactive menu" },
+        { "label": "INPUT VALIDATOR", "detail": "amount, category, date" },
+        { "label": "EXPENSE STORE", "detail": "JSON auto-save" },
+        { "label": "REPORTS", "detail": "totals, % by category, monthly filter" }
+      ],
+      "features": [
+        "Validated input for amount, category and date",
+        "Automatic JSON persistence",
+        "Totals and percentage breakdown by category",
+        "Monthly filter",
+        "Zero dependencies"
+      ],
+      "snippet": {
+        "file": "reports.py",
+        "lang": "python",
+        "code": [
+          "import json",
+          "from pathlib import Path",
+          "from collections import defaultdict",
+          "",
+          "DATA = Path(\"expenses.json\")",
+          "",
+          "def save(expenses: list) -> None:",
+          "    # auto-save after every change so nothing is lost on exit",
+          "    DATA.write_text(json.dumps(expenses, indent=2))",
+          "",
+          "def monthly_summary(expenses: list, month: str) -> dict:",
+          "    # month like \"2025-03\" -> {category: (total, percent)}",
+          "    totals = defaultdict(float)",
+          "    for e in expenses:",
+          "        if e[\"date\"].startswith(month):",
+          "            totals[e[\"category\"]] += e[\"amount\"]",
+          "    grand = sum(totals.values()) or 1",
+          "    return {c: (t, 100 * t / grand) for c, t in totals.items()}"
+        ]
+      },
+      "repo": "https://github.com/HM00ne/Personal-expense-tracker"
+    },
+    {
+      "id": "simple-calculator",
+      "title": "Simple Calculator",
+      "language": "C",
+      "status": "complete",
+      "size": "small",
+      "summary": "A command-line calculator for decimal arithmetic, with error handling.",
+      "description": "Reads expressions like `3.5 * 2`, dispatches on the operator, guards against division by zero and unknown operators, and keeps going until you quit.",
+      "stack": ["C"],
+      "parts": [
+        { "label": "INPUT PARSER", "detail": "number, operator, number" },
+        { "label": "OPERATOR DISPATCH", "detail": "+ − × ÷" },
+        { "label": "ERROR GUARD", "detail": "divide by zero, bad operator" },
+        { "label": "OUTPUT & REPEAT LOOP", "detail": "until EOF / quit" }
+      ],
+      "features": [
+        "Decimal (double) arithmetic",
+        "Switch-based operator dispatch",
+        "Clear errors for division by zero and unknown operators",
+        "Repeat loop for multiple calculations"
+      ],
+      "snippet": {
+        "file": "calc.c",
+        "lang": "c",
+        "code": [
+          "#include <stdio.h>",
+          "",
+          "int main(void)",
+          "{",
+          "    double a, b;",
+          "    char op;",
+          "",
+          "    while (printf(\"> \"), scanf(\" %lf %c %lf\", &a, &op, &b) == 3) {",
+          "        switch (op) {",
+          "        case '+': printf(\"= %.6g\\n\", a + b); break;",
+          "        case '-': printf(\"= %.6g\\n\", a - b); break;",
+          "        case '*': printf(\"= %.6g\\n\", a * b); break;",
+          "        case '/':",
+          "            if (b == 0.0) { fputs(\"error: division by zero\\n\", stderr); break; }",
+          "            printf(\"= %.6g\\n\", a / b);",
+          "            break;",
+          "        default:",
+          "            fprintf(stderr, \"error: unknown operator '%c'\\n\", op);",
+          "        }",
+          "    }",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "repo": "https://github.com/HM00ne/simple-calculator"
+    }
+  ]
+}
