@@ -1,6 +1,6 @@
 # HM00ne · Living Circuit Board
 
-**Live site: [hm00ne.github.io](https://EserYavuzPortfolio/)**
+**Live site: [Eser yavuz CV!](https://hm00ne.github.io/EserYavuzPortfolio/)**
 
 The personal portfolio of **Eser Yavuz**, a self-taught developer studying at METU Northern Cyprus Campus.
 I build math-heavy visual software in Python and low-level systems code in C.
